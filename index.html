@@ -85,6 +85,8 @@ body.raving{animation:hue 1.2s linear infinite}
 body.raving .stage,body.raving .rave{animation:strobe .23s steps(2) infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
 @keyframes strobe{50%{background:#ff2fa0}}
+#tour{position:fixed;right:max(3vw,14px);bottom:max(3vw,14px);z-index:11;box-shadow:0 10px 30px #0008}
+#tour.pulse{animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
 footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:14px;position:relative;z-index:3}
 @media(max-width:760px){.visit{grid-template-columns:1fr}.map{max-height:320px}nav a{font-size:15px}}
 @media(max-width:600px){.title{top:16vh}.hero{height:160vh}.house{width:170vw}nav b{display:none}}
@@ -151,7 +153,7 @@ footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:1
         </g>
       </svg>
     </div>
-    <p class="hint">Ritini lejup vai uzklikšķini jumtam</p>
+    <p class="hint">Lapa ritinās pati. Ritini pats, lai apturētu</p>
   </div>
 </header>
 
@@ -224,6 +226,7 @@ footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:1
   </div>
 </section>
 
+<button class="btn solid" id="tour" aria-pressed="false">Pauze</button>
 <footer>Kultūrvieta “Jumts” · Alekša iela 1, Rīga · Šī ir neoficiāla lapas koncepcija.</footer>
 
 <script>
@@ -322,12 +325,47 @@ let beat=0;const notes=[55,55,65.4,55,73.4,55,65.4,49];
 function sched(){const t=ac.currentTime+.05;if(beat%4===0)kick(t);if(beat%2===1)hat(t);bass(t,notes[beat%8]);beat++}
 function draw(){if(!on)return;const a=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(a);bars.forEach((b,i)=>b.style.height=(6+a[i*2]/255*94)+'%');requestAnimationFrame(draw)}
 const rb=document.getElementById('raveBtn');
-rb.onclick=async()=>{
-  on=!on;rb.setAttribute('aria-pressed',on);rb.textContent=on?'Izslēgt pagrabu':'Ieslēgt pagrabu';
+async function unlock(){try{ac=ac||new AudioContext();await ac.resume()}catch(e){}}
+async function setRave(want){
+  if(want===on)return;
+  on=want;rb.setAttribute('aria-pressed',on);rb.textContent=on?'Izslēgt pagrabu':'Ieslēgt pagrabu';
   document.body.classList.toggle('raving',on&&!RM);
-  if(on){try{ac=ac||new AudioContext();await ac.resume();if(!an){an=ac.createAnalyser();an.fftSize=128;const g=ac.createGain();g.gain.value=.6;an.connect(g).connect(ac.destination)}timer=setInterval(sched,1000/(128/60)/2);draw();const r=rb.getBoundingClientRect();burst(r.left+r.width/2,r.top,220)}catch(e){rb.textContent='Skaņa nav pieejama'}}
+  if(on){try{await unlock();if(ac.state!=='running')throw 0;if(!an){an=ac.createAnalyser();an.fftSize=128;const g=ac.createGain();g.gain.value=.6;an.connect(g).connect(ac.destination)}timer=setInterval(sched,1000/(128/60)/2);draw();const r=rb.getBoundingClientRect();burst(r.left+r.width/2,r.top,220)}
+    catch(e){on=false;document.body.classList.remove('raving');rb.textContent='Nospied, lai ieslēgtu mūziku';rb.classList.add('pulse');rb.setAttribute('aria-pressed',false);rb.focus({preventScroll:true})}}
   else{clearInterval(timer);bars.forEach(b=>b.style.height='6%')}
-};
+}
+rb.onclick=()=>{rb.classList.remove('pulse');stopTour();setRave(!on)};
+
+/* autoscroll tour: down the page, sideways through the spaces, then into the cellar with music */
+const tourBtn=document.getElementById('tour'),railSec=document.getElementById('vietas'),raveSec=document.getElementById('rave'),root=document.documentElement;
+let touring=false,phase='down',railDone=false,last=0,acc=0;
+function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Auto ceļojums';tourBtn.setAttribute('aria-pressed',touring)}
+function startTour(){if(touring)return;touring=true;root.style.scrollBehavior='auto';last=performance.now();acc=0;setTourBtn();requestAnimationFrame(tour)}
+function stopTour(){touring=false;root.style.scrollBehavior='';rail.style.scrollSnapType='';setTourBtn()}
+function tour(t){
+  if(!touring)return;
+  const dt=Math.min(50,t-last)/1000;last=t;
+  const max=rail.scrollWidth-rail.clientWidth;
+  if(!railDone&&railSec.getBoundingClientRect().top<innerHeight*.12){
+    rail.style.scrollSnapType='none';
+    rail.scrollLeft+=260*dt;
+    if(rail.scrollLeft>=max-2){railDone=true;rail.style.scrollSnapType=''}
+  }else{
+    const atRave=raveSec.getBoundingClientRect().top<innerHeight*.15;
+    const atEnd=innerHeight+scrollY>=root.scrollHeight-2;
+    if(atRave||atEnd){stopTour();tourBtn.textContent='No sākuma';setRave(true);return}
+    acc+=(scrollY<hero.offsetHeight?220:150)*dt;
+    const step=Math.floor(acc);if(step){acc-=step;scrollBy(0,step)}
+  }
+  requestAnimationFrame(tour);
+}
+tourBtn.onclick=()=>{unlock();if(touring)stopTour();else{if(tourBtn.textContent==='No sākuma'){scrollTo(0,0);railDone=false;rail.scrollLeft=0;setRave(false)}startTour()}};
+/* any real input from the visitor unlocks sound; scrolling yourself pauses the tour */
+for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,unlock,{passive:true});
+const userTook=e=>{if(touring&&!tourBtn.contains(e.target))stopTour()};
+addEventListener('wheel',userTook,{passive:true});addEventListener('touchmove',userTook,{passive:true});
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key))userTook(e)});
+if(!RM)setTimeout(startTour,2500);else setTourBtn();
 }
 </script>
 </body>
