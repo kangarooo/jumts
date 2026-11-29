@@ -50,13 +50,20 @@ nav a:hover{color:var(--fire2)}
 h2{font:900 clamp(32px,5vw,52px)/1.05 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
 .lead{max-width:62ch;font-size:clamp(17px,1.6vw,20px);color:var(--dim)}
 /* spaces */
-.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 4px 40px;perspective:900px;scrollbar-color:var(--fire) transparent}
-.card{flex:0 0 min(320px,80vw);scroll-snap-align:start;background:var(--bg2);border-radius:28px 28px 28px 6px;padding:22px;transform-style:preserve-3d;transition:transform .15s;box-shadow:0 20px 40px #0006;position:relative}
-.card svg{width:100%;height:170px;display:block;margin-bottom:12px;transform:translateZ(40px)}
-.card h3{font:800 22px/1.15 Unbounded,sans-serif;margin:0 0 8px;transform:translateZ(30px)}
-.card p{margin:0;color:var(--dim);font-size:16px;transform:translateZ(20px)}
+.hsec{position:relative}
+.pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding-top:70px;padding-bottom:20px}
+.pin>.wrap{width:100%}
+.pin h2{margin-bottom:8px}.pin .lead{margin:0 0 6px}
+.rail{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:min(400px,74vw);gap:18px;width:max-content;padding:18px 4px;perspective:900px;will-change:transform}
+.track{height:6px;border-radius:9px;background:var(--bg2);max-width:420px;flex:1;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--fire);border-radius:9px}
+.card{background:var(--bg2);border-radius:28px 28px 28px 6px;padding:16px 20px;display:grid;grid-template-columns:120px 1fr;gap:4px 16px;align-items:center;transform-style:preserve-3d;transition:transform .15s;box-shadow:0 20px 40px #0006;position:relative}
+.card svg{grid-row:span 2;width:120px;height:96px;display:block;transform:translateZ(40px)}
+.card h3{font:800 20px/1.15 Unbounded,sans-serif;margin:0;align-self:end;transform:translateZ(30px)}
+.card p{margin:0;color:var(--dim);font-size:15px;line-height:1.45;align-self:start;transform:translateZ(20px)}
 .card.soon::after{content:"top";position:absolute;top:16px;right:16px;background:var(--moss);color:var(--bg);font:800 13px Manrope;padding:4px 10px;border-radius:99px}
-.railnav{display:flex;gap:10px}
+.railnav{display:flex;gap:10px;align-items:center}
+@media(max-height:620px){.card svg{width:80px;height:64px}.card{grid-template-columns:80px 1fr}.pin .lead{display:none}}
+@media(max-width:600px){.card{grid-template-columns:72px 1fr;padding:12px 14px}.card svg{width:72px;height:60px}.card p{font-size:14px}.pin .lead{display:none}}
 .btn{font:800 16px Manrope,sans-serif;min-height:44px;padding:10px 20px;border-radius:99px;border:2px solid var(--fire2);background:transparent;color:var(--ink);cursor:pointer}
 .btn:hover{background:var(--fire2);color:var(--bg)}
 .btn.solid{background:var(--fire);border-color:var(--fire);color:var(--bg)}
@@ -166,13 +173,13 @@ footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:1
 
 <div class="marq" aria-hidden="true"><div>Bārs ✺ Pagalms ✺ Dārzs ✺ Bibliotēka ✺ Ugunskurs ✺ Koncerti ✺ Galda spēles ✺ Zupa uz uguns ✺ Bārs ✺ Pagalms ✺ Dārzs ✺ Bibliotēka ✺ Ugunskurs ✺ Koncerti ✺ Galda spēles ✺ Zupa uz uguns ✺ </div></div>
 
-<section class="band" id="vietas">
-  <div class="wrap">
+<section class="hsec" id="vietas">
+  <div class="pin band"><div class="wrap">
     <h2>Viena sēta, daudz istabu</h2>
     <p class="lead">“Jumts” ir vairākas vecas ēkas ap lielu iekšpagalmu. Katrai ir savs noskaņojums, un vakara gaitā var pārvietoties no viena stūra uz otru.</p>
     <div class="rail" id="rail"></div>
-    <div class="railnav"><button class="btn" id="prev" aria-label="Iepriekšējā telpa">◀</button><button class="btn" id="next" aria-label="Nākamā telpa">▶</button></div>
-  </div>
+    <div class="railnav"><button class="btn" id="prev" aria-label="Iepriekšējā telpa">◀</button><div class="track" aria-hidden="true"><i id="prog"></i></div><button class="btn" id="next" aria-label="Nākamā telpa">▶</button></div>
+  </div></div>
 </section>
 
 <section class="band story" id="stasts">
@@ -320,9 +327,18 @@ for(const c of rail.children){
   c.addEventListener('pointermove',e=>{if(RM)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform=`rotateY(${x*24}deg) rotateX(${-y*24}deg) scale(1.03)`});
   c.addEventListener('pointerleave',()=>c.style.transform='');
 }
-const step=d=>rail.scrollBy({left:d*(rail.firstElementChild.offsetWidth+22),behavior:RM?'auto':'smooth'});
+const hsec=document.getElementById('vietas'),prog=document.getElementById('prog');
+let travel=0;
+function sizeRail(){travel=Math.max(0,rail.scrollWidth-rail.parentElement.clientWidth);hsec.style.height=(innerHeight+travel*1.4)+'px';moveRail()}
+function moveRail(){const top=-hsec.getBoundingClientRect().top,len=hsec.offsetHeight-innerHeight,p=len>0?Math.min(1,Math.max(0,top/len)):0;
+  rail.style.transform=`translateX(${-p*travel}px)`;prog.style.width=(p*100)+'%'}
+addEventListener('scroll',moveRail,{passive:true});addEventListener('resize',sizeRail);
+new ResizeObserver(sizeRail).observe(rail);sizeRail();
+const step=d=>{const per=(rail.firstElementChild.offsetWidth+18)*1.4;scrollBy({top:d*per,behavior:RM?'auto':'smooth'})};
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+rail.addEventListener('focusin',e=>{const c=e.target.closest('.card');if(!c)return;const i=[...rail.children].indexOf(c),col=Math.floor(i/2),cols=Math.ceil(rail.children.length/2);
+  const len=hsec.offsetHeight-innerHeight;scrollTo({top:hsec.offsetTop+len*(cols>1?col/(cols-1):0),behavior:'auto'})});
 
 /* secret rave: WebAudio techno + equaliser */
 const eq=document.getElementById('eq');eq.innerHTML='<i></i>'.repeat(32);const bars=[...eq.children];
@@ -352,28 +368,22 @@ rb.onclick=()=>{rb.classList.remove('pulse');stopTour();setRave(!on)};
 
 /* autoscroll tour: down the page, sideways through the spaces, then into the cellar with music */
 const tourBtn=document.getElementById('tour'),railSec=document.getElementById('vietas'),raveSec=document.getElementById('rave'),root=document.documentElement;
-let touring=false,phase='down',railDone=false,last=0,acc=0;
+let touring=false,last=0,acc=0,raveFired=false,holdUntil=0;
 function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Auto ceļojums';tourBtn.setAttribute('aria-pressed',touring)}
-function startTour(){if(touring)return;touring=true;root.style.scrollBehavior='auto';last=performance.now();acc=0;setTourBtn();requestAnimationFrame(tour)}
-function stopTour(){touring=false;root.style.scrollBehavior='';rail.style.scrollSnapType='';setTourBtn()}
+function startTour(hold=0){if(touring)return;touring=true;root.style.scrollBehavior='auto';last=performance.now();holdUntil=last+hold;acc=0;setTourBtn();requestAnimationFrame(tour)}
+function stopTour(){touring=false;root.style.scrollBehavior='';setTourBtn()}
 function tour(t){
   if(!touring)return;
   const dt=Math.min(50,t-last)/1000;last=t;
-  const max=rail.scrollWidth-rail.clientWidth;
-  if(!railDone&&railSec.getBoundingClientRect().top<innerHeight*.12){
-    rail.style.scrollSnapType='none';
-    rail.scrollLeft+=260*dt;
-    if(rail.scrollLeft>=max-2){railDone=true;rail.style.scrollSnapType=''}
-  }else{
-    const atRave=raveSec.getBoundingClientRect().top<innerHeight*.15;
-    const atEnd=innerHeight+scrollY>=root.scrollHeight-2;
-    if(atRave||atEnd){stopTour();tourBtn.textContent='No sākuma';setRave(true);return}
-    acc+=(scrollY<hero.offsetHeight?220:150)*dt;
-    const step=Math.floor(acc);if(step){acc-=step;scrollBy(0,step)}
-  }
+  if(t<holdUntil){requestAnimationFrame(tour);return}
+  if(!raveFired&&raveSec.getBoundingClientRect().top<innerHeight*.35){raveFired=true;setRave(true)}
+  if(innerHeight+scrollY>=root.scrollHeight-2){stopTour();tourBtn.textContent='No sākuma';return}
+  const r=hsec.getBoundingClientRect(),inRail=r.top<=1&&r.bottom>innerHeight;
+  acc+=(scrollY<hero.offsetHeight?200:inRail?260:150)*dt;
+  const st=Math.floor(acc);if(st){acc-=st;scrollBy(0,st)}
   requestAnimationFrame(tour);
 }
-tourBtn.onclick=()=>{unlock();if(touring)stopTour();else{if(tourBtn.textContent==='No sākuma'){scrollTo(0,0);railDone=false;rail.scrollLeft=0;setRave(false)}startTour()}};
+tourBtn.onclick=()=>{unlock();if(touring)stopTour();else{if(tourBtn.textContent==='No sākuma'){scrollTo(0,0);raveFired=false;setRave(false);startTour(3000)}else startTour()}};
 /* any real input from the visitor unlocks sound; scrolling yourself pauses the tour */
 for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,unlock,{passive:true});
 const userTook=e=>{if(touring&&!tourBtn.contains(e.target))stopTour()};
@@ -382,11 +392,11 @@ addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' '
 const gate=document.getElementById('gate');
 let gateTimer;
 function closeGate(){clearTimeout(gateTimer);gate.classList.add('gone')}
-document.getElementById('enter').onclick=()=>{unlock();closeGate();if(!RM)startTour();else setTourBtn()};
-document.getElementById('mute').onclick=()=>{closeGate();document.getElementById('snd').style.display='inline-flex';if(!RM)startTour();else setTourBtn()};
+document.getElementById('enter').onclick=()=>{unlock();closeGate();if(!RM)startTour(6000);else setTourBtn()};
+document.getElementById('mute').onclick=()=>{closeGate();document.getElementById('snd').style.display='inline-flex';if(!RM)startTour(6000);else setTourBtn()};
 document.getElementById('snd').onclick=()=>unlock();
 /* nobody clicks: start quietly after a while and offer a sound button */
-gateTimer=setTimeout(()=>{closeGate();document.getElementById('snd').style.display='inline-flex';if(!RM)startTour()},9000);
+gateTimer=setTimeout(()=>{closeGate();document.getElementById('snd').style.display='inline-flex';if(!RM)startTour(6000)},9000);
 setTourBtn();
 }
 </script>
