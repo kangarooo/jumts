@@ -101,6 +101,7 @@ body.raving .stage,body.raving .rave{animation:strobe .23s steps(2) infinite}
 #gate .btn{font-size:20px;padding:16px 30px}
 #gate .skip{display:block;margin:18px auto 0;background:none;border:0;color:var(--dim);font:600 15px Manrope,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 #snd{position:fixed;left:max(3vw,14px);bottom:max(3vw,14px);z-index:11;display:none}
+#music{position:fixed;right:max(3vw,14px);bottom:calc(max(3vw,14px) + 60px);z-index:11;box-shadow:0 10px 30px #0008;display:none}
 #tour{position:fixed;right:max(3vw,14px);bottom:max(3vw,14px);z-index:11;box-shadow:0 10px 30px #0008}
 #tour.pulse{animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.12)}}
 footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:14px;position:relative;z-index:3}
@@ -246,6 +247,7 @@ footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:1
 
 <div id="gate" role="dialog" aria-label="Sākums"><div><h2>Ienāc Jumtā</h2><button class="btn solid" id="enter">Sākt ar skaņu</button><button class="skip" id="mute">Skatīties bez skaņas</button></div></div>
 <button class="btn" id="snd">Ieslēgt skaņu</button>
+<button class="btn" id="music" style="background:var(--bg)">Apturēt mūziku</button>
 <button class="btn solid" id="tour" aria-pressed="false">Pauze</button>
 <footer>Kultūrvieta “Jumts” · Alekša iela 1, Rīga · Šī ir neoficiāla lapas koncepcija.</footer>
 
@@ -381,7 +383,9 @@ function bass(t,n){const o=ac.createOscillator(),g=ac.createGain();o.type='sawto
 let beat=0;const notes=[55,55,65.4,55,73.4,55,65.4,49];
 function sched(){const t=ac.currentTime+.05;if(beat%4===0)kick(t);if(beat%2===1)hat(t);bass(t,notes[beat%8]);beat++}
 function draw(){if(!on)return;const a=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(a);bars.forEach((b,i)=>b.style.height=(6+a[i*2]/255*94)+'%');requestAnimationFrame(draw)}
-const rb=document.getElementById('raveBtn');
+const rb=document.getElementById('raveBtn'),mb=document.getElementById('music');
+function syncMusic(){mb.textContent=on?'Apturēt mūziku':'Ieslēgt mūziku';mb.setAttribute('aria-pressed',on)}
+mb.onclick=()=>{unlock();setRave(!on)};
 let unlocked=false;
 function unlock(){try{ac=ac||new AudioContext();ac.resume();if(!unlocked){const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);unlocked=true}}catch(e){}
   if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
@@ -390,17 +394,17 @@ function unlock(){try{ac=ac||new AudioContext();ac.resume();if(!unlocked){const 
 let pendingRave=false;
 async function setRave(want){
   if(want===on)return;
-  on=want;rb.setAttribute('aria-pressed',on);rb.textContent=on?'Izslēgt pagrabu':'Ieslēgt pagrabu';
+  on=want;rb.setAttribute('aria-pressed',on);rb.textContent=on?'Izslēgt pagrabu':'Ieslēgt pagrabu';syncMusic();
   document.body.classList.toggle('raving',on&&!RM);
   if(on){try{unlock();if(ac.state==='suspended')await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,400))]);if(ac.state!=='running')throw 0;if(!an){an=ac.createAnalyser();an.fftSize=128;const g=ac.createGain();g.gain.value=.6;an.connect(g).connect(ac.destination)}timer=setInterval(sched,1000/(128/60)/2);draw();const r=rb.getBoundingClientRect();burst(r.left+r.width/2,r.top,220)}
-    catch(e){on=false;pendingRave=true;document.getElementById('snd').style.display='inline-flex';document.body.classList.remove('raving');rb.textContent='Nospied, lai ieslēgtu mūziku';rb.classList.add('pulse');rb.setAttribute('aria-pressed',false);rb.focus({preventScroll:true})}}
+    catch(e){on=false;pendingRave=true;syncMusic();document.getElementById('snd').style.display='inline-flex';document.body.classList.remove('raving');rb.textContent='Nospied, lai ieslēgtu mūziku';rb.classList.add('pulse');rb.setAttribute('aria-pressed',false);rb.focus({preventScroll:true})}}
   else{clearInterval(timer);bars.forEach(b=>b.style.height='6%')}
 }
-rb.onclick=()=>{rb.classList.remove('pulse');stopTour();setRave(!on)};
+rb.onclick=()=>{rb.classList.remove('pulse');setRave(!on)};
 
 /* autoscroll tour: down the page, sideways through the spaces, then into the cellar with music */
 const tourBtn=document.getElementById('tour'),railSec=document.getElementById('vietas'),raveSec=document.getElementById('rave'),root=document.documentElement;
-let touring=false,last=0,acc=0,raveFired=false,holdUntil=0;
+let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1;
 function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Auto ceļojums';tourBtn.setAttribute('aria-pressed',touring)}
 function startTour(hold=0){if(touring)return;if(hold)setTimeout(demo,500);touring=true;root.style.scrollBehavior='auto';last=performance.now();holdUntil=last+hold;acc=0;setTourBtn();requestAnimationFrame(tour)}
 function stopTour(){touring=false;root.style.scrollBehavior='';setTourBtn()}
@@ -408,14 +412,21 @@ function tour(t){
   if(!touring)return;
   const dt=Math.min(50,t-last)/1000;last=t;
   if(t<holdUntil){requestAnimationFrame(tour);return}
-  if(!raveFired&&raveSec.getBoundingClientRect().top<innerHeight*.35){raveFired=true;setRave(true)}
-  if(innerHeight+scrollY>=root.scrollHeight-2){stopTour();tourBtn.textContent='No sākuma';return}
-  const r=hsec.getBoundingClientRect(),inRail=r.top<=1&&r.bottom>innerHeight;
-  acc+=(scrollY<hero.offsetHeight?200:inRail?260:150)*dt;
-  const st=Math.floor(acc);if(st){acc-=st;scrollBy(0,st)}
+  if(dir>0&&!raveFired&&raveSec.getBoundingClientRect().top<innerHeight*.35){raveFired=true;setRave(true)}
+  if(dir>0&&innerHeight+scrollY>=root.scrollHeight-2){
+    /* bottom: rest 5 s, then head back up and offer the music switch */
+    dir=-1;acc=0;holdUntil=t+5000;setTimeout(()=>{if(touring)mb.style.display='inline-flex'},5000);
+  }else if(dir<0&&scrollY<=0){
+    /* top: rest 5 s with the cursor demo, then down again */
+    dir=1;acc=0;holdUntil=t+5000;setTimeout(demo,400);
+  }else{
+    const r=hsec.getBoundingClientRect(),inRail=r.top<=1&&r.bottom>innerHeight;
+    acc+=(scrollY<hero.offsetHeight?200:inRail?260:150)*dt;
+    const st=Math.floor(acc);if(st){acc-=st;scrollBy(0,st*dir)}
+  }
   requestAnimationFrame(tour);
 }
-tourBtn.onclick=()=>{unlock();if(touring)stopTour();else{if(tourBtn.textContent==='No sākuma'){scrollTo(0,0);raveFired=false;setRave(false);startTour(3000)}else startTour()}};
+tourBtn.onclick=()=>{unlock();if(touring)stopTour();else{dir=innerHeight+scrollY>=root.scrollHeight-2?-1:dir;startTour()}};
 /* any real input from the visitor unlocks sound; scrolling yourself pauses the tour */
 for(const ev of['pointerdown','keydown','touchstart'])addEventListener(ev,unlock,{passive:true});
 const userTook=e=>{if(touring&&!tourBtn.contains(e.target))stopTour()};
