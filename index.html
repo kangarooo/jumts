@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kultūrvieta Jumts</title>
+<meta name="description" content="Kultūrvieta “Jumts” — bohēmisks bārs ar pagalmu, dārzu, bibliotēku, ugunskuru un koncertzāli Sarkandaugavā, Alekša ielā 1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rowdy, warm, handmade — a courtyard night with a fire going.
+   IDEA: the Latvian idiom "jumts aizbraucis" (the roof has driven off = gone mad). The roof literally flies away.
+   PICTURE: an old wooden Sarkandaugava house at night; its roof lifts off with scroll, embers rise from the fire pit.
+   COLOUR and TYPE: plum night #2a1530, ember #ff6a3d, birch #f3e6cf, moss #7fa36b; Unbounded 900 + Manrope.
+   LAYOUT: full-bleed scene hero, then spaces as a sideways scroller, visit band, secret rave room. */
+:root{color-scheme:dark;--bg:#2a1530;--bg2:#3a1d40;--ink:#f3e6cf;--dim:#cdb9a6;--fire:#ff6a3d;--fire2:#ffb347;--moss:#7fa36b;--wood:#6b3b2a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;cursor:crosshair}
+a{color:var(--fire2)}
+:focus-visible{outline:3px solid var(--fire2);outline-offset:3px;border-radius:6px}
+#sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;mix-blend-mode:screen}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:14px max(5vw,16px);background:linear-gradient(#2a1530ee,#2a153000)}
+nav b{font:900 20px Unbounded,sans-serif;margin-right:auto;letter-spacing:-.02em}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 2px}
+nav a:hover{color:var(--fire2)}
+/* hero */
+.hero{position:relative;height:190vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#7a2e3a 0%,#4a1f45 35%,var(--bg) 70%)}
+.stars{position:absolute;inset:0;width:100%;height:100%}
+.moon{position:absolute;top:12%;right:12%;width:clamp(60px,9vw,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7e0,#f3e6cf 60%,#d9c3a0);box-shadow:0 0 80px #f3e6cf66}
+.title{position:absolute;left:0;right:0;top:13vh;text-align:center;z-index:3;pointer-events:none}
+.title h1{margin:0;font:900 clamp(72px,19vw,260px)/.85 Unbounded,sans-serif;letter-spacing:-.05em;color:var(--ink);text-shadow:0 8px 0 var(--wood),0 0 40px #ff6a3d55}
+.title h1 span{display:inline-block;pointer-events:auto;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.title p{margin:14px auto 0;max-width:34ch;font-size:clamp(16px,2vw,20px);color:var(--dim);text-wrap:balance}
+.house{position:absolute;left:50%;bottom:0;width:min(900px,120vw);transform:translateX(-50%);z-index:2}
+.house svg{display:block;width:100%;height:auto;overflow:visible}
+#roof{transform-box:fill-box;transform-origin:50% 100%;cursor:grab}
+.win{animation:flick 3s infinite alternate}
+.win:nth-of-type(2n){animation-delay:-1.3s}
+@keyframes flick{0%,100%{opacity:1}47%{opacity:.85}50%{opacity:.6}53%{opacity:.95}}
+.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;font-size:14px;color:var(--ink);background:#2a1530cc;padding:6px 14px;border-radius:99px;margin:0;white-space:nowrap}
+.roofnote{position:absolute;left:0;right:0;top:40vh;text-align:center;z-index:3;font:800 clamp(22px,4vw,44px)/1.1 Unbounded,sans-serif;opacity:0;color:var(--fire2);transform:scale(.8);pointer-events:none}
+/* marquee */
+.marq{background:var(--fire);color:var(--bg);overflow:hidden;white-space:nowrap;font:800 clamp(20px,3vw,32px) Unbounded,sans-serif;padding:14px 0;transform:rotate(-2deg) scale(1.05);position:relative;z-index:3}
+.marq div{display:inline-block;animation:mq 28s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.band{padding:clamp(48px,7vw,110px) max(5vw,16px);position:relative;z-index:3}
+.wrap{max-width:1240px;margin:0 auto}
+h2{font:900 clamp(32px,5vw,52px)/1.05 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+.lead{max-width:62ch;font-size:clamp(17px,1.6vw,20px);color:var(--dim)}
+/* spaces */
+.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 4px 40px;perspective:900px;scrollbar-color:var(--fire) transparent}
+.card{flex:0 0 min(320px,80vw);scroll-snap-align:start;background:var(--bg2);border-radius:28px 28px 28px 6px;padding:22px;transform-style:preserve-3d;transition:transform .15s;box-shadow:0 20px 40px #0006;position:relative}
+.card svg{width:100%;height:170px;display:block;margin-bottom:12px;transform:translateZ(40px)}
+.card h3{font:800 22px/1.15 Unbounded,sans-serif;margin:0 0 8px;transform:translateZ(30px)}
+.card p{margin:0;color:var(--dim);font-size:16px;transform:translateZ(20px)}
+.card.soon::after{content:"top";position:absolute;top:16px;right:16px;background:var(--moss);color:var(--bg);font:800 13px Manrope;padding:4px 10px;border-radius:99px}
+.railnav{display:flex;gap:10px}
+.btn{font:800 16px Manrope,sans-serif;min-height:44px;padding:10px 20px;border-radius:99px;border:2px solid var(--fire2);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--fire2);color:var(--bg)}
+.btn.solid{background:var(--fire);border-color:var(--fire);color:var(--bg)}
+/* story */
+.story{background:var(--ink);color:var(--bg)}
+.story .lead{color:#4a2b3f}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px;margin-top:30px}
+.cols h3{font:800 20px Unbounded,sans-serif;margin:0 0 6px}
+.cols p{margin:0}
+.past{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:baseline;max-width:720px}
+.past time{font:900 clamp(26px,4vw,40px)/1 Unbounded,sans-serif;color:var(--fire);white-space:nowrap}
+/* visit */
+.visit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.addr{font:900 clamp(30px,5vw,52px)/1.05 Unbounded,sans-serif;margin:0 0 10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:24px 0}
+dt{color:var(--dim)}dd{margin:0;font-weight:600}
+.small{font-size:14px;color:var(--dim)}
+.map{aspect-ratio:1;max-height:460px;width:100%;border-radius:50%;background:var(--bg2);position:relative;overflow:hidden}
+.map svg{width:100%;height:100%}
+/* rave */
+.rave{text-align:center;background:#120a16;overflow:hidden}
+.rave h2{font-size:clamp(28px,4vw,44px)}
+#eq{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:120px;margin:26px auto;max-width:640px}
+#eq i{flex:1;background:var(--fire);height:6%;border-radius:4px 4px 0 0;transition:height .08s}
+body.raving{animation:hue 1.2s linear infinite}
+body.raving .stage,body.raving .rave{animation:strobe .23s steps(2) infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes strobe{50%{background:#ff2fa0}}
+footer{padding:40px max(5vw,16px);text-align:center;color:var(--dim);font-size:14px;position:relative;z-index:3}
+@media(max-width:760px){.visit{grid-template-columns:1fr}.map{max-height:320px}nav a{font-size:15px}}
+@media(max-width:600px){.title{top:16vh}.hero{height:160vh}.house{width:170vw}nav b{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#sparks{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<nav aria-label="Galvenā navigācija">
+  <b>Jumts</b>
+  <a href="#vietas">Telpas</a><a href="#stasts">Stāsts</a><a href="#kur">Kā atrast</a><a href="#rave">Pagrabs?</a>
+</nav>
+
+<header class="hero">
+  <div class="stage" id="stage">
+    <svg class="stars" id="stars" aria-hidden="true"></svg>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="title" id="ttl">
+      <h1 id="logo" aria-label="Jumts">JUMTS</h1>
+      <p>Kultūrvieta Sarkandaugavā. Bārs, pagalms, ugunskurs un mūzika.</p>
+    </div>
+    <div class="roofnote" id="note">jumts aizbraucis!</div>
+    <div class="house" aria-hidden="true">
+      <svg viewBox="0 0 900 520" id="houseSvg">
+        <defs>
+          <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a4b33"/><stop offset="1" stop-color="#4a2419"/></linearGradient>
+          <linearGradient id="tin" x1="0" x2="1"><stop offset="0" stop-color="#5b6b74"/><stop offset=".5" stop-color="#9fb0b8"/><stop offset="1" stop-color="#46545c"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a3d"/></radialGradient>
+          <pattern id="boards" width="14" height="40" patternUnits="userSpaceOnUse"><rect width="14" height="40" fill="url(#wall)"/><path d="M13.5 0v40" stroke="#2e140d" stroke-width="1.5"/></pattern>
+        </defs>
+        <ellipse cx="450" cy="515" rx="460" ry="22" fill="#1a0c1d"/>
+        <!-- side shed -->
+        <rect x="40" y="350" width="200" height="165" fill="url(#boards)"/>
+        <path d="M30 352 140 290 250 352Z" fill="#3b2a33"/>
+        <rect x="100" y="400" width="70" height="115" fill="#2e140d"/><rect x="108" y="408" width="54" height="40" fill="url(#glow)" class="win"/>
+        <!-- main house -->
+        <rect x="250" y="250" width="420" height="265" fill="url(#boards)"/>
+        <rect x="250" y="250" width="420" height="10" fill="#2e140d" opacity=".6"/>
+        <g fill="url(#glow)">
+          <rect class="win" x="290" y="300" width="70" height="80" rx="4"/>
+          <rect class="win" x="425" y="300" width="70" height="80" rx="4"/>
+          <rect class="win" x="560" y="300" width="70" height="80" rx="4"/>
+        </g>
+        <g stroke="#2e140d" stroke-width="5" fill="none">
+          <path d="M325 300v80M290 340h70M460 300v80M425 340h70M595 300v80M560 340h70"/>
+        </g>
+        <rect x="430" y="410" width="60" height="105" fill="#2e140d"/>
+        <circle cx="478" cy="465" r="4" fill="#ffb347"/>
+        <!-- books in a window -->
+        <g><rect x="296" y="360" width="8" height="20" fill="#7fa36b"/><rect x="306" y="356" width="7" height="24" fill="#f3e6cf"/><rect x="315" y="362" width="9" height="18" fill="#3a1d40"/></g>
+        <!-- fire pit -->
+        <g id="pit"><ellipse cx="770" cy="505" rx="60" ry="12" fill="#2e140d"/>
+          <path d="M735 500q35-80 35-80q8 40 35 80Z" fill="#ff6a3d"><animate attributeName="d" dur=".6s" repeatCount="indefinite" values="M735 500q35-80 35-80q8 40 35 80Z;M738 500q25-70 40-90q2 50 27 90Z;M735 500q35-80 35-80q8 40 35 80Z"/></path>
+          <path d="M750 500q20-45 20-45q6 25 20 45Z" fill="#ffb347"/></g>
+        <!-- tree -->
+        <path d="M830 515V380" stroke="#2e140d" stroke-width="10"/><circle cx="830" cy="350" r="55" fill="#4f6b45"/><circle cx="800" cy="380" r="35" fill="#7fa36b" opacity=".8"/>
+        <!-- THE ROOF -->
+        <g id="roof" tabindex="0" role="button" aria-label="Palaist jumtu">
+          <path d="M225 255 460 95 695 255Z" fill="url(#tin)"/>
+          <path d="M225 255 460 95 695 255" fill="none" stroke="#2e140d" stroke-width="8" stroke-linejoin="round"/>
+          <g stroke="#3d4a51" stroke-width="3" opacity=".7"><path d="M300 205 460 98M360 230 460 160M520 230 460 160M620 205 460 98"/></g>
+          <rect x="560" y="120" width="34" height="70" fill="#6b3b2a"/><rect x="555" y="112" width="44" height="12" fill="#2e140d"/>
+          <circle cx="460" cy="190" r="22" fill="#2e140d"/><circle cx="460" cy="190" r="15" fill="url(#glow)" class="win"/>
+        </g>
+      </svg>
+    </div>
+    <p class="hint">Ritini lejup vai uzklikšķini jumtam</p>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div>Bārs ✺ Pagalms ✺ Dārzs ✺ Bibliotēka ✺ Ugunskurs ✺ Koncerti ✺ Galda spēles ✺ Zupa uz uguns ✺ Bārs ✺ Pagalms ✺ Dārzs ✺ Bibliotēka ✺ Ugunskurs ✺ Koncerti ✺ Galda spēles ✺ Zupa uz uguns ✺ </div></div>
+
+<section class="band" id="vietas">
+  <div class="wrap">
+    <h2>Viena sēta, daudz istabu</h2>
+    <p class="lead">“Jumts” ir vairākas vecas ēkas ap lielu iekšpagalmu. Katrai ir savs noskaņojums, un vakara gaitā var pārvietoties no viena stūra uz otru.</p>
+    <div class="rail" id="rail"></div>
+    <div class="railnav"><button class="btn" id="prev" aria-label="Iepriekšējā telpa">◀</button><button class="btn" id="next" aria-label="Nākamā telpa">▶</button></div>
+  </div>
+</section>
+
+<section class="band story" id="stasts">
+  <div class="wrap">
+    <h2>Celta no putekļiem, tagad no jauna</h2>
+    <p class="lead">Vietu pandēmijas laikā no nulles izveidoja daži aizrautīgi cilvēki, un ilgi to pazina kā “Jumts aizbraucis”. 2025. gads bija nemierīgs: jaunā komanda nodibināja jaunu uzņēmumu, nokārtoja licenci un sāka visu no sākuma.</p>
+    <div class="cols">
+      <div><h3>Ko darām</h3><p>Koncerti koncertzālē un pagalma saimniecības ēkās, sarunas pie ugunskura, grāmatas, galda spēles un zupa, kas vārīta svaigā gaisā.</p></div>
+      <div><h3>Kas top</h3><p>Pagalmā meistars mūrē picu krāsni. Ziemai sākta terase, un apkurei tiek labotas krāsnis, kamīns un skursteņi.</p></div>
+      <div><h3>Kā palīdzēt</h3><p>Nāc ciemos, atnes instrumentu, uzspēlē. Par aktuālajām talkām un ziedojumiem komanda raksta savā Facebook lapā.</p></div>
+    </div>
+    <div class="past">
+      <time datetime="2025-09-27">27.09.25</time>
+      <p>Atvērto durvju ballīte: ekskursijas pa “Jumta” telpām un koncerts ar Simonu Krastu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="kur">
+  <div class="wrap visit">
+    <div>
+      <p class="addr">Alekša iela 1</p>
+      <p class="lead">Sarkandaugava, Rīga, LV-1005. Ieeja no Duntes ielas puses.</p>
+      <dl>
+        <dt>P–C</dt><dd>16:00–24:00</dd>
+        <dt>Pk–Sv</dt><dd>12:00–24:00</dd>
+      </dl>
+      <p class="small">Darba laiks ņemts no vecākiem avotiem un var būt mainījies. Pirms došanās pārbaudi Facebook.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">
+        <a class="btn solid" href="https://www.facebook.com/kvjumts/" target="_blank" rel="noopener">Pasākumi Facebook</a>
+        <a class="btn" href="https://www.instagram.com/jumts.aizbraucis/" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn" href="https://www.openstreetmap.org/search?query=Alek%C5%A1a%20iela%201%20R%C4%ABga" target="_blank" rel="noopener">Karte</a>
+      </p>
+    </div>
+    <div class="map" aria-label="Shematiska karte: Alekša iela un Duntes iela, ieeja no Duntes ielas" role="img">
+      <svg viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#3a1d40"/>
+        <g stroke="#5a3360" stroke-width="2" opacity=".6"><path d="M0 80h400M0 160h400M0 240h400M0 320h400M80 0v400M160 0v400M240 0v400M320 0v400"/></g>
+        <path d="M-10 250 410 190" stroke="#cdb9a6" stroke-width="22"/>
+        <path d="M150 -10 230 410" stroke="#cdb9a6" stroke-width="18"/>
+        <text x="300" y="185" fill="#2a1530" font-family="Manrope" font-weight="800" font-size="13" transform="rotate(-8 300 185)">Duntes iela</text>
+        <text x="172" y="90" fill="#2a1530" font-family="Manrope" font-weight="800" font-size="13" transform="rotate(79 172 90)">Alekša iela</text>
+        <circle cx="200" cy="225" r="30" fill="#ff6a3d" opacity=".25"><animate attributeName="r" values="18;48;18" dur="2.4s" repeatCount="indefinite"/></circle>
+        <path d="M200 232c-14-18-22-28-22-38a22 22 0 0 1 44 0c0 10-8 20-22 38z" fill="#ff6a3d"/>
+        <circle cx="200" cy="194" r="8" fill="#2a1530"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band rave" id="rave">
+  <div class="wrap">
+    <h2>Te nav nekādas slepenas reivu istabas</h2>
+    <p class="lead" style="margin:auto">Un, ja būtu, tu par to neko nezinātu. Bet ja nu nospiestu šo pogu…</p>
+    <div id="eq" aria-hidden="true"></div>
+    <button class="btn solid" id="raveBtn" aria-pressed="false">Ieslēgt pagrabu</button>
+    <p class="small" style="margin-top:14px">Skaņa un mirgojoša gaisma.</p>
+  </div>
+</section>
+
+<footer>Kultūrvieta “Jumts” · Alekša iela 1, Rīga · Šī ir neoficiāla lapas koncepcija.</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* stars */
+const st = document.getElementById('stars');
+st.innerHTML = Array.from({length:120},()=>{const x=Math.random()*100,y=Math.random()*60,r=Math.random()*1.6+.3,d=(Math.random()*3+1).toFixed(1);
+  return `<circle cx="${x}%" cy="${y}%" r="${r}" fill="#f3e6cf"><animate attributeName="opacity" values="1;.2;1" dur="${d}s" repeatCount="indefinite"/></circle>`}).join('');
+
+/* logo letters flee the cursor */
+const logo = document.getElementById('logo');
+logo.innerHTML = [...'JUMTS'].map(c=>`<span aria-hidden="true">${c}</span>`).join('');
+const letters=[...logo.children];
+addEventListener('pointermove',e=>{ if(RM) return;
+  for(const s of letters){const b=s.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,dx=cx-e.clientX,dy=cy-e.clientY,d=Math.hypot(dx,dy);
+    if(d<220){const f=(220-d)/220;s.style.transform=`translate(${dx/d*f*60}px,${dy/d*f*60}px) rotate(${dx/d*f*25}deg)`}else s.style.transform='';}
+});
+
+/* roof flies with scroll; click launches it */
+const roof=document.getElementById('roof'),note=document.getElementById('note'),hero=document.querySelector('.hero');
+let launched=0,lt=0;const ttlP=document.querySelector('#ttl p');
+function roofFrame(){
+  const p=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight-innerHeight)));
+  let y=-p*900,r=p*-38,x=p*120;
+  if(launched){lt+=1;y-=lt*lt*.35;r-=lt*2;x+=lt*3; if(lt>140){launched=0;lt=0}}
+  const wob=Math.sin(performance.now()/180)*(p>0.02?3:0.8);
+  roof.style.transform=`translate(${x}px,${y}px) rotate(${r+wob}deg)`;
+  const n=Math.min(1,Math.max(0,(p-.15)*3)) || (launched?1:0);
+  note.style.opacity=n;ttlP.style.opacity=1-n;note.style.transform=`scale(${.8+n*.3}) rotate(${-4+n*4}deg)`;
+  if(!RM) requestAnimationFrame(roofFrame);
+}
+roofFrame(); if(RM) addEventListener('scroll',roofFrame,{passive:true});
+const launch=()=>{if(!launched){launched=1;lt=0;burst(innerWidth/2,innerHeight*.5,160)}};
+roof.addEventListener('click',launch);
+roof.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();launch()}});
+
+/* embers: from fire pit, cursor trail, bursts */
+const cv=document.getElementById('sparks'),cx=cv.getContext('2d');let W,H,ps=[];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+function spawn(x,y,n,spread){for(let i=0;i<n;i++)ps.push({x:x*devicePixelRatio,y:y*devicePixelRatio,vx:(Math.random()-.5)*spread,vy:-Math.random()*spread-1,l:1,s:Math.random()*3+1,h:20+Math.random()*30})}
+function burst(x,y,n){spawn(x,y,n,14)}
+addEventListener('pointermove',e=>{if(!RM)spawn(e.clientX,e.clientY,2,2)});
+const pit=document.getElementById('pit');
+function tick(){
+  cx.clearRect(0,0,W,H);
+  const b=pit.getBoundingClientRect();
+  if(b.bottom>0&&b.top<innerHeight) spawn(b.left+b.width*.5,b.top+b.height*.35,2,2.5);
+  for(const p of ps){p.x+=p.vx+Math.sin(p.y/30)*.6;p.y+=p.vy;p.vy-=.03;p.vx*=.98;p.l-=.012;
+    cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=`hsl(${p.h},100%,${50+p.l*30}%)`;cx.beginPath();cx.arc(p.x,p.y,Math.max(0,p.s*devicePixelRatio*p.l),0,7);cx.fill()}
+  ps=ps.filter(p=>p.l>0).slice(-900);
+  requestAnimationFrame(tick);
+}
+if(!RM) tick();
+
+/* spaces rail with 3D tilt */
+const ico={
+ bar:'<rect x="40" y="110" width="220" height="40" rx="6" fill="#6b3b2a"/><rect x="80" y="40" width="22" height="70" rx="6" fill="#7fa36b"/><rect x="120" y="55" width="26" height="55" rx="6" fill="#ff6a3d"/><path d="M175 60h40l-8 50h-24z" fill="#f3e6cf" opacity=".85"/><path d="M178 70h34" stroke="#ffb347" stroke-width="10"/>',
+ yard:'<rect x="20" y="120" width="260" height="30" fill="#4f6b45"/><path d="M40 120V70l40-30 40 30v50z" fill="#8a4b33"/><path d="M170 120V60l50-35 50 35v60z" fill="#6b3b2a"/><circle cx="145" cy="128" r="8" fill="#ffb347"/>',
+ garden:'<path d="M150 150V70" stroke="#6b3b2a" stroke-width="10"/><circle cx="150" cy="60" r="45" fill="#7fa36b"/><circle cx="90" cy="120" r="25" fill="#4f6b45"/><circle cx="215" cy="115" r="30" fill="#4f6b45"/><circle cx="130" cy="50" r="6" fill="#ff6a3d"/><circle cx="170" cy="70" r="6" fill="#ff6a3d"/>',
+ lib:'<g><rect x="50" y="40" width="26" height="110" fill="#7fa36b"/><rect x="80" y="55" width="20" height="95" fill="#f3e6cf"/><rect x="104" y="30" width="30" height="120" fill="#ff6a3d"/><rect x="138" y="50" width="22" height="100" fill="#ffb347"/><rect x="170" y="45" width="28" height="105" fill="#6b3b2a" transform="rotate(12 184 150)"/><rect x="40" y="150" width="210" height="8" fill="#cdb9a6"/></g>',
+ fire:'<ellipse cx="150" cy="145" rx="80" ry="12" fill="#2e140d"/><path d="M110 140q40-110 40-110q12 60 40 110z" fill="#ff6a3d"/><path d="M130 140q20-60 20-60q8 35 22 60z" fill="#ffb347"/><path d="M95 150l110-18M95 132l110 18" stroke="#6b3b2a" stroke-width="10"/>',
+ hall:'<rect x="30" y="120" width="240" height="25" fill="#6b3b2a"/><circle cx="110" cy="80" r="38" fill="#2e140d"/><circle cx="110" cy="80" r="16" fill="#cdb9a6"/><path d="M185 115V40l40-10v60" stroke="#f3e6cf" stroke-width="6" fill="none"/><circle cx="178" cy="115" r="12" fill="#f3e6cf"/><circle cx="218" cy="92" r="12" fill="#f3e6cf"/>',
+ games:'<rect x="70" y="40" width="110" height="110" rx="10" fill="#f3e6cf" transform="rotate(-10 125 95)"/><circle cx="100" cy="70" r="9" fill="#2a1530"/><circle cx="150" cy="110" r="9" fill="#2a1530"/><circle cx="125" cy="90" r="9" fill="#2a1530"/><rect x="180" y="80" width="70" height="70" rx="8" fill="#ff6a3d" transform="rotate(14 215 115)"/><circle cx="215" cy="115" r="8" fill="#2a1530"/>',
+ pizza:'<path d="M60 150V100a90 70 0 0 1 180 0v50z" fill="#8a4b33"/><path d="M110 150v-35a40 32 0 0 1 80 0v35z" fill="#2e140d"/><path d="M125 150q25-45 25-45q8 25 25 45z" fill="#ff6a3d"/><g fill="#6b3b2a"><rect x="70" y="95" width="20" height="10"/><rect x="210" y="95" width="20" height="10"/><rect x="140" y="40" width="20" height="10"/></g>'
+};
+const spaces=[
+ ['bar','Bārs','Vienkārši, labi dzērieni un bohēmiska kompānija pie letes.'],
+ ['yard','Iekšpagalms','Liela sēta ar saimniecības ēkām, kur notiek lielākie koncerti.'],
+ ['garden','Dārzs','Zaļais stūris siltajiem vakariem un sarunām zem kokiem.'],
+ ['lib','Bibliotēka','Plaukti ar grāmatām, ko var lasīt uz vietas pie glāzes.'],
+ ['fire','Ugunskurs','Uguns vieta pagalmā, uz kuras reizēm vāra zupu.'],
+ ['hall','Koncertzāle','Telpa muzikantiem, kas atbrauc ar ģitāru vai visu grupu.'],
+ ['games','Galda spēles','Kauliņi, kārtis un spēles garajiem ziemas vakariem.'],
+ ['pizza','Picu krāsns','Meistars to mūrē pagalmā. Drīz būs karsta.',1]
+];
+const rail=document.getElementById('rail');
+rail.innerHTML=spaces.map(([k,t,d,s])=>`<article class="card${s?' soon':''}" tabindex="0"><svg viewBox="0 0 300 170" aria-hidden="true">${ico[k]}</svg><h3>${t}</h3><p>${d}</p></article>`).join('');
+for(const c of rail.children){
+  c.addEventListener('pointermove',e=>{if(RM)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;c.style.transform=`rotateY(${x*24}deg) rotateX(${-y*24}deg) scale(1.03)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+}
+const step=d=>rail.scrollBy({left:d*(rail.firstElementChild.offsetWidth+22),behavior:RM?'auto':'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* secret rave: WebAudio techno + equaliser */
+const eq=document.getElementById('eq');eq.innerHTML='<i></i>'.repeat(32);const bars=[...eq.children];
+let ac,an,timer,on=false;
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(an);o.start(t);o.stop(t+.3)}
+function hat(t){const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=7000;g.gain.value=.25;s.connect(f).connect(g).connect(an);s.start(t)}
+function bass(t,n){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=n;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(an);o.start(t);o.stop(t+.2)}
+let beat=0;const notes=[55,55,65.4,55,73.4,55,65.4,49];
+function sched(){const t=ac.currentTime+.05;if(beat%4===0)kick(t);if(beat%2===1)hat(t);bass(t,notes[beat%8]);beat++}
+function draw(){if(!on)return;const a=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(a);bars.forEach((b,i)=>b.style.height=(6+a[i*2]/255*94)+'%');requestAnimationFrame(draw)}
+const rb=document.getElementById('raveBtn');
+rb.onclick=async()=>{
+  on=!on;rb.setAttribute('aria-pressed',on);rb.textContent=on?'Izslēgt pagrabu':'Ieslēgt pagrabu';
+  document.body.classList.toggle('raving',on&&!RM);
+  if(on){try{ac=ac||new AudioContext();await ac.resume();if(!an){an=ac.createAnalyser();an.fftSize=128;const g=ac.createGain();g.gain.value=.6;an.connect(g).connect(ac.destination)}timer=setInterval(sched,1000/(128/60)/2);draw();const r=rb.getBoundingClientRect();burst(r.left+r.width/2,r.top,220)}catch(e){rb.textContent='Skaņa nav pieejama'}}
+  else{clearInterval(timer);bars.forEach(b=>b.style.height='6%')}
+};
+}
+</script>
+</body>
+</html>
