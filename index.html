@@ -281,8 +281,8 @@ const logo = document.getElementById('logo');
 logo.innerHTML = [...'JUMTS'].map(c=>`<span aria-hidden="true">${c}</span>`).join('');
 const letters=[...logo.children];
 /* letters: always wobble a little, and flee the pointer (real or the demo cursor) */
-let px=-9999,py=-9999,demoOn=false;
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons){px=e.clientX;py=e.clientY;demoOn=false}});
+let px=-9999,py=-9999,demoOn=false,demoLocked=false,firstDemo=true;
+addEventListener('pointermove',e=>{if(demoLocked)return;if(e.pointerType==='mouse'||e.buttons){px=e.clientX;py=e.clientY;demoOn=false}});
 const off=letters.map(()=>({x:0,y:0,r:0}));
 function letterLoop(t){
   requestAnimationFrame(letterLoop);
@@ -302,10 +302,10 @@ if(!RM)requestAnimationFrame(letterLoop);
 const ghost=document.getElementById('ghost');
 function demo(){
   if(RM)return;
-  if(demoOn)return;const dur=5200,t0=performance.now();demoOn=true;ghost.style.opacity=1;document.body.classList.add('demo');
+  if(demoOn)return;const dur=5200,t0=performance.now();demoOn=true;demoLocked=firstDemo;firstDemo=false;ghost.style.opacity=1;document.body.classList.add('demo');
   (function step(t){
     const k=(t-t0)/dur;
-    if(k>=1||!demoOn){ghost.style.opacity=0;if(k>=1)px=py=-9999;demoOn=false;document.body.classList.remove('demo');return}
+    if(k>=1||!demoOn){ghost.style.opacity=0;if(k>=1)px=py=-9999;demoOn=false;demoLocked=false;document.body.classList.remove('demo');return}
     const r=logo.getBoundingClientRect(),
       x=r.left-30+(r.width+60)*(.5-.5*Math.cos(k*Math.PI*2)),
       y=r.top+r.height*(.5+.35*Math.sin(k*Math.PI*6));
