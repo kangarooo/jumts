@@ -263,7 +263,7 @@ footer{padding:40px max(5vw,16px) 110px;text-align:center;color:var(--dim);font-
 <div id="count" hidden aria-live="polite"><div><p>Jumts atpakaļ pēc:</p><b id="countN">5</b></div></div>
 <div id="bar" role="toolbar" aria-label="Ceļojuma vadība">
   <button class="btn" id="music" hidden>Ieslēgt mūziku</button>
-  <button class="btn" id="dirBtn">▼ Uz leju</button>
+  <button class="btn" id="dirBtn">▼ Uz pagrabu</button>
   <button class="btn solid" id="tour" aria-pressed="false">Pauze</button>
 </div>
 <footer>Kultūrvieta “Jumts” · Alekša iela 1, Rīga · Šī ir neoficiāla lapas koncepcija.</footer>
@@ -430,7 +430,7 @@ const tourBtn=document.getElementById('tour'),railSec=document.getElementById('v
 let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1,phase='move',countEnd=0,prevY=0,firstPass=true;
 const dirBtn=document.getElementById('dirBtn'),countEl=document.getElementById('count'),countN=document.getElementById('countN');
 function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Turpināt';tourBtn.setAttribute('aria-pressed',touring)}
-function syncDir(){dirBtn.textContent=dir>0?'▼ Uz leju':'▲ Uz augšu';dirBtn.setAttribute('aria-label',dir>0?'Brauc uz leju, nospied lai brauktu uz augšu':'Brauc uz augšu, nospied lai brauktu uz leju')}
+function syncDir(){dirBtn.textContent=dir>0?'▼ Uz pagrabu':'▲ Uz jumtu';dirBtn.setAttribute('aria-label',dir>0?'Brauc uz pagrabu, nospied lai brauktu uz jumtu':'Brauc uz jumtu, nospied lai brauktu uz pagrabu')}
 function startTour(hold=0){if(touring)return;touring=true;root.style.scrollBehavior='auto';last=performance.now();holdUntil=last+hold;acc=0;phase='move';prevY=scrollY;
   if(hold&&scrollY<=5)setTimeout(()=>demo(Math.max(5200,hold-600)),400);setTourBtn();requestAnimationFrame(tour)}
 function stopTour(){touring=false;root.style.scrollBehavior='';countEl.hidden=true;if(phase!=='move'){phase='move'}setTourBtn()}
