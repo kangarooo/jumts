@@ -427,7 +427,7 @@ rb.onclick=()=>{rb.classList.remove('pulse');setRave(!on)};
 
 /* autoscroll tour: down the page, sideways through the spaces, then into the cellar with music */
 const tourBtn=document.getElementById('tour'),railSec=document.getElementById('vietas'),raveSec=document.getElementById('rave'),root=document.documentElement;
-let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1,phase='move',countEnd=0,prevY=0,firstPass=true;
+let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1,phase='move',countEnd=0,prevY=0,firstPass=true,stopsDone=new Set();
 const dirBtn=document.getElementById('dirBtn'),countEl=document.getElementById('count'),countN=document.getElementById('countN');
 function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Turpināt';tourBtn.setAttribute('aria-pressed',touring)}
 function syncDir(){dirBtn.textContent=dir>0?'▼ Uz pagrabu':'▲ Uz jumtu';dirBtn.setAttribute('aria-label',dir>0?'Brauc uz pagrabu, nospied lai brauktu uz jumtu':'Brauc uz jumtu, nospied lai brauktu uz pagrabu')}
@@ -454,7 +454,9 @@ function tour(t){
   acc+=(scrollY<hero.offsetHeight?200:inRail?170:150)*dt;
   const st=Math.floor(acc);
   if(st){acc-=st;scrollBy(0,st*dir);
-    if(firstPass&&dir>0)for(const p of railStops()){if((dir>0&&prevY<p.y&&scrollY>=p.y)||(dir<0&&prevY>p.y&&scrollY<=p.y)){scrollTo(0,p.y);holdUntil=t+(p.end?3500:2800);break}}
+    if(firstPass&&dir>0){const stops=railStops();for(let i=0;i<stops.length;i++){const p=stops[i];
+      /* each stop counts once: phones can land a fraction of a pixel short and would otherwise re-trigger forever */
+      if(!stopsDone.has(i)&&prevY<p.y-1&&scrollY>=p.y-1){stopsDone.add(i);holdUntil=t+(p.end?1800:1300);break}}}
     prevY=scrollY}
   requestAnimationFrame(tour);
 }
