@@ -34,7 +34,7 @@ nav a:hover{color:var(--fire2)}
 .title{position:absolute;left:0;right:0;top:13vh;text-align:center;z-index:3;pointer-events:none}
 .title h1{margin:0;font:900 clamp(72px,19vw,260px)/.85 Unbounded,sans-serif;letter-spacing:-.05em;color:var(--ink);text-shadow:0 8px 0 var(--wood),0 0 40px #ff6a3d55}
 .title h1 span{display:inline-block;will-change:transform;pointer-events:auto;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.title p{margin:14px auto 0;max-width:34ch;font-size:clamp(16px,2vw,20px);color:var(--dim);text-wrap:balance}
+.title p{margin:16px auto 0;max-width:min(34ch,90vw);width:fit-content;padding:8px 18px;border-radius:18px;background:#1a0c1dcc;font-size:clamp(17px,2vw,21px);font-weight:600;color:var(--ink);text-shadow:0 1px 2px #000;text-wrap:balance}
 #ghost{position:fixed;left:0;top:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .4s;filter:drop-shadow(0 4px 10px #000a);margin:-2px 0 0 -3px}
 .ground{position:absolute;left:0;right:0;bottom:0;height:0;background:#1a0c1d;z-index:1}
 .house{position:absolute;left:50%;bottom:0;width:min(900px,120vw);transform:translateX(-50%);z-index:2}
@@ -44,7 +44,8 @@ nav a:hover{color:var(--fire2)}
 .win:nth-of-type(2n){animation-delay:-1.3s}
 @keyframes flick{0%,100%{opacity:1}47%{opacity:.85}50%{opacity:.6}53%{opacity:.95}}
 .hint{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);z-index:4;font-size:14px;color:var(--ink);background:#2a1530cc;padding:6px 14px;border-radius:99px;margin:0;white-space:nowrap}
-.roofnote{position:absolute;left:0;right:0;top:40vh;text-align:center;z-index:3;font:800 clamp(22px,4vw,44px)/1.1 Unbounded,sans-serif;opacity:0;color:var(--fire2);transform:scale(.8);pointer-events:none}
+.roofnote{position:absolute;left:0;right:0;top:40vh;text-align:center;z-index:3;font:900 clamp(26px,5vw,56px)/1.1 Unbounded,sans-serif;opacity:0;color:var(--fire2);transform:scale(.8);pointer-events:none}
+.roofnote span{display:inline-block;padding:10px 24px;border-radius:22px;background:#1a0c1de6;text-shadow:0 3px 0 #6b3b2a;box-shadow:0 12px 40px #000a}
 /* marquee */
 .marq{background:var(--fire);color:var(--bg);overflow:hidden;white-space:nowrap;font:800 clamp(20px,3vw,32px) Unbounded,sans-serif;padding:14px 0;transform:rotate(-2deg) scale(1.05);position:relative;z-index:3}
 .marq div{display:inline-block;animation:mq 28s linear infinite}
@@ -138,7 +139,7 @@ footer{padding:40px max(5vw,16px) 110px;text-align:center;color:var(--dim);font-
       <h1 id="logo" aria-label="Jumts">JUMTS</h1>
       <p>Kultūrvieta Sarkandaugavā. Bārs, pagalms, ugunskurs un mūzika.</p>
     </div>
-    <div class="roofnote" id="note">jumts aizbraucis!</div>
+    <div class="roofnote" id="note"><span>jumts aizbraucis!</span></div>
     <div class="ground" aria-hidden="true"></div>
     <div class="house" aria-hidden="true">
       <svg viewBox="0 0 900 520" id="houseSvg">
@@ -424,7 +425,7 @@ rb.onclick=()=>{rb.classList.remove('pulse');setRave(!on)};
 
 /* autoscroll tour: down the page, sideways through the spaces, then into the cellar with music */
 const tourBtn=document.getElementById('tour'),railSec=document.getElementById('vietas'),raveSec=document.getElementById('rave'),root=document.documentElement;
-let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1,phase='move',countEnd=0,prevY=0;
+let touring=false,last=0,acc=0,raveFired=false,holdUntil=0,dir=1,phase='move',countEnd=0,prevY=0,firstPass=true;
 const dirBtn=document.getElementById('dirBtn'),countEl=document.getElementById('count'),countN=document.getElementById('countN');
 function setTourBtn(){tourBtn.textContent=touring?'Pauze':'Turpināt';tourBtn.setAttribute('aria-pressed',touring)}
 function syncDir(){dirBtn.textContent=dir>0?'▼ Uz leju':'▲ Uz augšu';dirBtn.setAttribute('aria-label',dir>0?'Brauc uz leju, nospied lai brauktu uz augšu':'Brauc uz augšu, nospied lai brauktu uz leju')}
@@ -445,13 +446,13 @@ function tour(t){
   if(t<holdUntil){requestAnimationFrame(tour);return}
   if(phase==='bottom'){phase='count';countEnd=t+6000;countN.textContent=5;countEl.hidden=false;requestAnimationFrame(tour);return}
   if(dir>0&&!raveFired&&raveSec.getBoundingClientRect().top<innerHeight*.35){raveFired=true;setRave(true)}
-  if(dir>0&&innerHeight+scrollY>=root.scrollHeight-2){phase='bottom';holdUntil=t+5000;requestAnimationFrame(tour);return}
+  if(dir>0&&innerHeight+scrollY>=root.scrollHeight-2){firstPass=false;phase='bottom';holdUntil=t+5000;requestAnimationFrame(tour);return}
   if(dir<0&&scrollY<=0){dir=1;syncDir();holdUntil=t+6000;prevY=0;setTimeout(demo,300);requestAnimationFrame(tour);return}
   const r=hsec.getBoundingClientRect(),inRail=r.top<=1&&r.bottom>innerHeight;
   acc+=(scrollY<hero.offsetHeight?200:inRail?170:150)*dt;
   const st=Math.floor(acc);
   if(st){acc-=st;scrollBy(0,st*dir);
-    for(const p of railStops()){if((dir>0&&prevY<p.y&&scrollY>=p.y)||(dir<0&&prevY>p.y&&scrollY<=p.y)){scrollTo(0,p.y);holdUntil=t+(p.end?3500:2800);break}}
+    if(firstPass&&dir>0)for(const p of railStops()){if((dir>0&&prevY<p.y&&scrollY>=p.y)||(dir<0&&prevY>p.y&&scrollY<=p.y)){scrollTo(0,p.y);holdUntil=t+(p.end?3500:2800);break}}
     prevY=scrollY}
   requestAnimationFrame(tour);
 }
